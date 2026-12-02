@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The Bank Machine</title>
+<meta name="description" content="How banks work as a machine: origins, mechanism, the system that builds them, crises, scams, loopholes, how they upgrade themselves, and how to make them better." />
+<style>
+  :root {
+    --bg: #f7f6f2; --surface: #ffffff; --surface-2: #f0eee7; --ink: #1c1b19; --muted: #5d5a52;
+    --line: #dcd8cc; --accent: #0f6b5c; --accent-soft: #d9efe9; --warn: #a3471b; --warn-soft: #f7e3d8;
+    --gold: #8a6a12; --gold-soft: #f4ecd0; --blue: #2b5ea7; --blue-soft: #dde8f7; --bad: #b3261e; --good: #1d7a3a;
+    --c1:#0f6b5c; --c2:#2b5ea7; --c3:#8a6a12; --c4:#7a3f98; --c5:#a3471b; --c6:#b3261e; --c7:#3d7d2a; --c8:#4f5b66; --c9:#b0567a;
+    --radius: 14px; --maxw: 1080px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121412; --surface: #1b1e1c; --surface-2: #232724; --ink: #ecebe6; --muted: #a9a79f;
+      --line: #343935; --accent: #4fc7ae; --accent-soft: #173a33; --warn: #f0a07a; --warn-soft: #3d2519;
+      --gold: #e2c167; --gold-soft: #3a311a; --blue: #8db6f0; --blue-soft: #1c2a40; --bad: #ff8a80; --good: #7fd69a;
+      --c1:#4fc7ae; --c2:#7fa9e8; --c3:#d9b85c; --c4:#c393e0; --c5:#ec9670; --c6:#f07c74; --c7:#8fcf73; --c8:#9aa7b3; --c9:#e597b6;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121412; --surface: #1b1e1c; --surface-2: #232724; --ink: #ecebe6; --muted: #a9a79f;
+    --line: #343935; --accent: #4fc7ae; --accent-soft: #173a33; --warn: #f0a07a; --warn-soft: #3d2519;
+    --gold: #e2c167; --gold-soft: #3a311a; --blue: #8db6f0; --blue-soft: #1c2a40; --bad: #ff8a80; --good: #7fd69a;
+    --c1:#4fc7ae; --c2:#7fa9e8; --c3:#d9b85c; --c4:#c393e0; --c5:#ec9670; --c6:#f07c74; --c7:#8fcf73; --c8:#9aa7b3; --c9:#e597b6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 16px; }
+  header.hero { padding: 56px 0 28px; border-bottom: 1px solid var(--line); }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(34px, 6vw, 56px); line-height: 1.08; margin: 8px 0 14px; letter-spacing: -.01em; }
+  h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 6px; }
+  h3 { font-size: 19px; margin: 28px 0 8px; }
+  h4 { font-size: 16px; margin: 18px 0 6px; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 760px; }
+  nav.toc { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: 6px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: thin; }
+  nav.toc a { white-space: nowrap; text-decoration: none; color: var(--muted); font-size: 13.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  nav.toc a:hover, nav.toc a.on { color: var(--ink); border-color: var(--accent); }
+  section.stage { padding: 52px 0 18px; border-bottom: 1px solid var(--line); scroll-margin-top: 56px; }
+  .stage-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-bottom: 14px; }
+  .stage-num { font: 700 13px/1 system-ui; color: #fff; background: var(--accent); border-radius: 8px; padding: 6px 9px; }
+  .pct-badge { font-size: 13px; color: var(--muted); border: 1px dashed var(--line); padding: 3px 9px; border-radius: 999px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 14px 0; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card h4 { margin-top: 0; }
+  .note { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+  .warnbox { border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+  .goldbox { border-left: 4px solid var(--gold); background: var(--gold-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 14px; }
+  ul, ol { padding-left: 22px; margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  .tbl-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 640px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--surface-2); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  td.yr { white-space: nowrap; font-weight: 700; color: var(--accent); }
+  /* allocation bar */
+  .alloc { display: flex; height: 38px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); margin: 14px 0 10px; }
+  .alloc > div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12.5px; font-weight: 700; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px; font-size: 14px; }
+  .legend span.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+  .legend b { font-variant-numeric: tabular-nums; }
+  /* timeline */
+  .timeline { position: relative; margin: 18px 0; padding-left: 26px; }
+  .timeline::before { content: ""; position: absolute; left: 8px; top: 4px; bottom: 4px; width: 2px; background: var(--line); }
+  .tl { position: relative; margin: 0 0 18px; }
+  .tl::before { content: ""; position: absolute; left: -23px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+  .tl .when { font-weight: 800; color: var(--accent); font-size: 14px; }
+  .tl .what { font-weight: 700; }
+  .tl .why { color: var(--muted); font-size: 15px; }
+  .tl .lesson { font-size: 14px; margin-top: 4px; }
+  .tl .lesson::before { content: "Upgrade unlocked → "; font-weight: 700; color: var(--gold); }
+  /* T-account */
+  .taccount { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .taccount > div { padding: 14px; }
+  .taccount > div:first-child { border-right: 2px solid var(--ink); }
+  .taccount h4 { margin: 0 0 8px; text-align: center; }
+  .stackcol { display: flex; flex-direction: column; height: 260px; border-radius: 8px; overflow: hidden; }
+  .stackcol > div { display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: #fff; font-size: 13px; font-weight: 600; }
+  /* scam cards */
+  details.scam { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 12px 0; }
+  details.scam > summary { cursor: pointer; list-style: none; padding: 16px 18px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  details.scam > summary::-webkit-details-marker { display: none; }
+  details.scam > summary::before { content: "+"; font-weight: 800; color: var(--accent); width: 14px; }
+  details.scam[open] > summary::before { content: "−"; }
+  details.scam .body { padding: 0 18px 16px 44px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .tag.r { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+  .tag.b { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+  .tag.g { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+  .anatomy { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 15px; }
+  .anatomy dt { font-weight: 700; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+  .anatomy dd { margin: 0; }
+  @media (max-width: 560px) { .anatomy { grid-template-columns: 1fr; } .anatomy dt { padding-top: 8px; } details.scam .body { padding-left: 18px; } }
+  /* diagram */
+  .diagram { width: 100%; height: auto; display: block; }
+  .diagram text { font-family: system-ui, sans-serif; fill: var(--ink); }
+  .diagram .box { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+  .diagram .box.a { fill: var(--accent-soft); stroke: var(--accent); }
+  .diagram .box.b { fill: var(--blue-soft); stroke: var(--blue); }
+  .diagram .box.g { fill: var(--gold-soft); stroke: var(--gold); }
+  .diagram .box.w { fill: var(--warn-soft); stroke: var(--warn); }
+  .diagram .arrow { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: url(#ah); }
+  .diagram .arrow.fb { stroke: var(--warn); stroke-dasharray: 6 5; marker-end: url(#ahw); }
+  .diagram .t-sm { font-size: 12px; fill: var(--muted); }
+  .diagram .t-h { font-size: 14px; font-weight: 700; }
+  /* simulator */
+  .sim { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .sim label { display: block; font-size: 14px; font-weight: 600; margin: 10px 0 2px; }
+  .sim input[type=range] { width: 100%; accent-color: var(--accent); }
+  .sim .val { float: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .sim-out { border-radius: 12px; padding: 14px 16px; background: var(--surface-2); }
+  .status { font-weight: 800; font-size: 18px; margin-bottom: 6px; }
+  .status.ok { color: var(--good); } .status.mid { color: var(--gold); } .status.bad { color: var(--bad); }
+  .meter { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 4px 0 10px; }
+  .meter > div { height: 100%; background: var(--accent); transition: width .25s; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps li { counter-increment: s; position: relative; padding: 8px 0 8px 40px; border-bottom: 1px dashed var(--line); }
+  .steps li:last-child { border-bottom: 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .sug-bar { display: grid; grid-template-columns: minmax(150px, 260px) 1fr 52px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14.5px; }
+  .sug-bar .track { height: 14px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .sug-bar .fill { height: 100%; border-radius: 999px; }
+  .sug-bar b { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) { .sug-bar { grid-template-columns: 1fr 48px; } .sug-bar .track { grid-column: 1 / -1; order: 3; } }
+  footer { padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
+  .themebtn { position: fixed; right: 14px; bottom: 14px; z-index: 6; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: 600 13px system-ui; cursor: pointer; }
+  code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Content page · Banking as a machine</div>
+    <h1>The Bank Machine</h1>
+    <p class="lede">How a bank works as a machine: what went into it first, what each part does, how money moves through it, how it breaks, how crooks exploit its gaps, and how every failure gets turned into a new safety part. It goes from the grain temples of Mesopotamia to UPI and stablecoins.</p>
+    <p class="small muted">Figures marked "about" are rounded; dates and amounts come from public regulatory, court and central-bank records. This page is for education only. It is not financial or legal advice.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap" id="tocLinks">
+    <a href="#map">Map &amp; %</a>
+    <a href="#s1">1 · Origins</a>
+    <a href="#s2">2 · Core mechanism</a>
+    <a href="#s3">3 · Inside the machine</a>
+    <a href="#s4">4 · System that builds banks</a>
+    <a href="#s5">5 · Problems</a>
+    <a href="#s6">6 · Crises &amp; upgrades</a>
+    <a href="#s7">7 · Scams &amp; loopholes</a>
+    <a href="#s8">8 · Banks now</a>
+    <a href="#s9">9 · Make it better</a>
+    <a href="#audit">Gap audit</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ===================== MAP ===================== -->
+<section class="stage" id="map">
+  <div class="stage-head"><h2>The map: % of the content in each stage</h2></div>
+  <p>This page has nine stages. Each bar shows how much of the page that stage gets. The weighting is on purpose: the <b>mechanism</b>, the <b>crisis-and-upgrade loop</b> and the <b>scams and loopholes</b> get the most space. A machine only makes sense once you know how it runs, how it breaks, and how it gets fixed.</p>
+  <div class="alloc" id="allocBar" role="img" aria-label="Content allocation bar"></div>
+  <div class="legend" id="allocLegend"></div>
+
+  <h3>The whole machine on one page</h3>
+  <div class="card">
+    <svg class="diagram" viewBox="0 0 980 520" role="img" aria-label="Diagram of a bank as a machine with inputs, transformation engine, outputs, control layer, external system and feedback loop">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+        <marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+      </defs>
+      <!-- external system -->
+      <rect class="box b" x="20" y="14" width="940" height="74" rx="12"/>
+      <text class="t-h" x="40" y="42">EXTERNAL SYSTEM (builds &amp; backs the machine)</text>
+      <text class="t-sm" x="40" y="66">Central bank (lender of last resort) · Regulator &amp; licence · Deposit insurance · Payment rails · Courts &amp; insolvency law · Credit bureaus · Auditors</text>
+      <!-- inputs -->
+      <rect class="box" x="20" y="130" width="230" height="200" rx="12"/>
+      <text class="t-h" x="40" y="158">INPUTS (Liabilities)</text>
+      <text x="40" y="186" font-size="13">• Deposits (CASA, term)</text>
+      <text x="40" y="208" font-size="13">• Wholesale borrowing</text>
+      <text x="40" y="230" font-size="13">• Bonds issued</text>
+      <text x="40" y="252" font-size="13">• Central-bank funding</text>
+      <text x="40" y="274" font-size="13">• Shareholder capital</text>
+      <text class="t-sm" x="40" y="306">short-term, liquid, safe</text>
+      <!-- engine -->
+      <rect class="box a" x="330" y="130" width="320" height="200" rx="12"/>
+      <text class="t-h" x="350" y="158">TRANSFORMATION ENGINE</text>
+      <text x="350" y="186" font-size="13">① Maturity: short money → long loans</text>
+      <text x="350" y="208" font-size="13">② Liquidity: liquid claims → illiquid assets</text>
+      <text x="350" y="230" font-size="13">③ Credit: safe deposits → risky loans</text>
+      <text x="350" y="252" font-size="13">④ Size: many small → few large</text>
+      <text x="350" y="274" font-size="13">⑤ Money creation: a loan creates a deposit</text>
+      <text class="t-sm" x="350" y="306">Profit = interest spread + fees − losses − costs</text>
+      <!-- outputs -->
+      <rect class="box" x="730" y="130" width="230" height="200" rx="12"/>
+      <text class="t-h" x="750" y="158">OUTPUTS (Assets &amp; services)</text>
+      <text x="750" y="186" font-size="13">• Loans (home, MSME, corp)</text>
+      <text x="750" y="208" font-size="13">• Govt &amp; other securities</text>
+      <text x="750" y="230" font-size="13">• Reserves &amp; cash</text>
+      <text x="750" y="252" font-size="13">• Payments &amp; settlement</text>
+      <text x="750" y="274" font-size="13">• Fees: cards, FX, wealth</text>
+      <text class="t-sm" x="750" y="306">long-term, illiquid, risky</text>
+      <path class="arrow" d="M250,230 L326,230"/>
+      <path class="arrow" d="M650,230 L726,230"/>
+      <!-- control layer -->
+      <rect class="box g" x="20" y="372" width="620" height="120" rx="12"/>
+      <text class="t-h" x="40" y="400">CONTROL LAYER (brakes, gauges, fuses)</text>
+      <text x="40" y="426" font-size="13">Capital buffer · Liquidity buffer (LCR/NSFR) · Credit underwriting · ALM / rate hedging</text>
+      <text x="40" y="450" font-size="13">KYC/AML · Three lines of defence · Internal audit · Board &amp; risk committee · Stress tests</text>
+      <text class="t-sm" x="40" y="474">Each part here was added after a failure showed it was missing → see Stage 6</text>
+      <!-- feedback -->
+      <rect class="box w" x="690" y="372" width="270" height="120" rx="12"/>
+      <text class="t-h" x="710" y="400">FAILURE DETECTOR</text>
+      <text x="710" y="426" font-size="13">Losses · runs · frauds · scandals</text>
+      <text x="710" y="448" font-size="13">→ post-mortem → new rule</text>
+      <text x="710" y="470" font-size="13">→ new control part installed</text>
+      <path class="arrow" d="M330,330 L330,368"/>
+      <path class="arrow fb" d="M845,372 L845,340"/>
+      <path class="arrow fb" d="M690,432 L644,432"/>
+      <path class="arrow" d="M490,88 L490,126"/>
+    </svg>
+    <p class="small muted" style="margin:6px 0 0">Read it left to right: money comes in, gets transformed, and goes out. The bottom layer stops the engine from blowing up. The red dashed loop is how the machine learns. A failure gets detected, a new control is designed, and that control becomes a permanent part.</p>
+  </div>
+</section>
+
+<!-- ===================== STAGE 1 ===================== -->
+<section class="stage" id="s1">
+  <div class="stage-head"><span class="stage-num">STAGE 1</span><h2>Origins: what built the first bank</h2><span class="pct-badge" data-pct="0"></span></div>
+  <p>Banking was never invented in one go. It was put together piece by piece, and each piece answered a specific pain. The three original pains are the same ones that drive banking today:</p>
+  <div class="grid g3">
+    <div class="card"><h4>Pain 1 · Safekeeping</h4><p class="small">"My grain, gold or coins might be stolen." Someone trusted and well guarded holds it for you. The <b>deposit</b> comes from this.</p></div>
+    <div class="card"><h4>Pain 2 · Moving value</h4><p class="small">"Carrying coins across a desert or sea is dangerous." Send a <b>paper promise</b> instead of the metal. Payments and transfers come from this.</p></div>
+    <div class="card"><h4>Pain 3 · Time mismatch</h4><p class="small">"I have savings now but no use for them. You need money now and will repay after harvest." Lending comes from this, and so does <b>interest</b>, the price of time and risk.</p></div>
+  </div>
+
+  <h3>The historical build log</h3>
+  <div class="timeline">
+    <div class="tl"><div class="when">c. 2000–1750 BCE · Mesopotamia</div><div class="what">Temples and palaces store grain and silver and make loans</div><div class="why">The temple was the safest building in town. Clay tablets recorded deposits and loans. The Code of Hammurabi (c. 1754 BCE) put caps on interest and set rules for loan contracts.</div><div class="lesson">The first ledger, plus the idea that lending needs written rules and rate limits.</div></div>
+    <div class="tl"><div class="when">c. 5th–4th century BCE · Greece</div><div class="what"><i>Trapezitai</i>, the "table men", change money, take deposits and lend</div><div class="why">Many city-states minted their own coins, so traders needed money changers. Changers holding cash began lending it out.</div><div class="lesson">The private, for-profit banker as a profession.</div></div>
+    <div class="tl"><div class="when">c. 2nd century BCE – 3rd century CE · Rome</div><div class="what"><i>Argentarii</i> keep accounts and make payments between clients</div><div class="why">Payment by book entry: money moved without coins moving.</div><div class="lesson">Transfers between accounts, the ancestor of every transfer today.</div></div>
+    <div class="tl"><div class="when">Ancient to medieval · India</div><div class="what"><i>Shroffs</i>, <i>sahukars</i> and the <b>hundi</b></div><div class="why">A hundi was a written order to pay, honoured across long distances on the strength of the merchant network's reputation. Later houses like the Jagat Seths of Bengal (18th c.) became financiers to rulers.</div><div class="lesson">A trust network can stand in for physical cash.</div></div>
+    <div class="tl"><div class="when">9th century · Tang China</div><div class="what"><i>Feiqian</i>, "flying money"</div><div class="why">Merchants deposited coins in the capital and got a certificate they could cash in the provinces. The Song dynasty later issued <i>jiaozi</i> (11th c.), among the first government paper money.</div><div class="lesson">The remittance certificate, and later state paper money.</div></div>
+    <div class="tl"><div class="when">12th–15th century · Italy</div><div class="what"><i>Banco</i>, the bench: the Medici (1397), the bill of exchange, double-entry bookkeeping</div><div class="why">Italian merchant-bankers ran branch networks across Europe. The <b>bill of exchange</b> moved value between cities and also got around the Church's ban on interest, because the profit was hidden in the exchange rate. Luca Pacioli published double-entry bookkeeping in 1494. A banker whose bench was broken was "banca rotta", which gives us <i>bankrupt</i>. Monte dei Paschi di Siena (1472) is the oldest bank still operating.</div><div class="lesson">Branch networks, international transfers and proper accounting. Also the first <b>loophole</b>: getting round a usury ban through contract design.</div></div>
+    <div class="tl"><div class="when">1609 · Amsterdam</div><div class="what">Wisselbank (Bank of Amsterdam), a public exchange bank</div><div class="why">Thousands of foreign coins of uncertain quality circulated. The Wisselbank turned them into a reliable "bank money" held in accounts.</div><div class="lesson">A public bank that guarantees the quality of money, a step toward central banking.</div></div>
+    <div class="tl"><div class="when">1600s · London goldsmiths</div><div class="what">The goldsmith's receipt becomes a banknote, and <b>fractional reserves</b> are born</div><div class="why">Merchants left gold with goldsmiths and got receipts. The receipts started circulating as money. Goldsmiths noticed that only a small share of the gold was ever reclaimed at once, so they lent out receipts beyond the gold they held.</div><div class="lesson">The core trick of modern banking: <b>keep part of the money, lend the rest</b>. The core weakness came with it: if everyone comes at once, the bank cannot pay. That is a <b>bank run</b>.</div></div>
+    <div class="tl"><div class="when">1661–1668 · Sweden</div><div class="what">Stockholms Banco issues Europe's first banknotes, overissues, and collapses</div><div class="why">It printed more notes than it could redeem. A run followed and the bank failed. The state replaced it with the Riksbank (1668), the oldest central bank still running.</div><div class="lesson">The first big lesson: <b>note issue needs limits and public oversight</b>.</div></div>
+    <div class="tl"><div class="when">1694 · England</div><div class="what">The Bank of England is founded to lend £1.2m to the government for war with France</div><div class="why">It grew into the government's banker, then the banker's bank, then lender of last resort. Walter Bagehot's <i>Lombard Street</i> (1873) wrote down its rule for panics: <b>lend freely, at a penalty rate, against good collateral</b>.</div><div class="lesson">The central bank as the machine's emergency backup generator.</div></div>
+    <div class="tl"><div class="when">1770–1969 · India</div><div class="what">Bank of Hindostan (1770) → Presidency Banks (Bank of Calcutta 1806 / Bengal 1809, Bombay 1840, Madras 1843) → Imperial Bank (1921) → RBI (1935) → SBI (1955) → nationalisation (14 banks in 1969, 6 in 1980)</div><div class="why">The system went from colonial trade finance to a state-led drive to bring banking to villages and priority sectors.</div><div class="lesson">Banks became tools of public policy: financial inclusion, directed lending and branch expansion.</div></div>
+    <div class="tl"><div class="when">1913 → today</div><div class="what">Central banks, deposit insurance, global rules, electronic money, real-time payments</div><div class="why">Covered in Stages 4, 6 and 8. Almost every one of these parts was added after a crisis.</div><div class="lesson">The machine you see today is mostly the sum of its past failures.</div></div>
+  </div>
+  <div class="note"><b>Core takeaway:</b> the first bank came from <b>trust + ledger + time mismatch</b>. Everything since has been about two things: making that trust scale (branches, notes, electronic money) and protecting it when it cracks (reserves, capital, central banks, insurance).</div>
+</section>
+
+<!-- ===================== STAGE 2 ===================== -->
+<section class="stage" id="s2">
+  <div class="stage-head"><span class="stage-num">STAGE 2</span><h2>The core mechanism: how the engine actually runs</h2><span class="pct-badge" data-pct="1"></span></div>
+
+  <h3>2.1 The balance sheet is the machine</h3>
+  <p>A bank is a balance sheet that earns a spread. Everything it owns (<b>assets</b>) has to equal everything it owes (<b>liabilities</b>) plus what belongs to its owners (<b>equity</b>). The figures below are an illustrative mid-sized commercial bank:</p>
+  <div class="taccount">
+    <div>
+      <h4>ASSETS: what the bank owns (100)</h4>
+      <div class="stackcol">
+        <div style="flex:60;background:var(--c1)"><span>Loans</span><span>60%</span></div>
+        <div style="flex:20;background:var(--c2)"><span>Govt &amp; other securities</span><span>20%</span></div>
+        <div style="flex:10;background:var(--c3)"><span>Cash &amp; central-bank reserves</span><span>10%</span></div>
+        <div style="flex:10;background:var(--c8)"><span>Other / fixed assets</span><span>10%</span></div>
+      </div>
+    </div>
+    <div>
+      <h4>LIABILITIES + EQUITY: funded by (100)</h4>
+      <div class="stackcol">
+        <div style="flex:75;background:var(--c4)"><span>Customer deposits</span><span>75%</span></div>
+        <div style="flex:10;background:var(--c5)"><span>Borrowings / bonds</span><span>10%</span></div>
+        <div style="flex:5;background:var(--c8)"><span>Other</span><span>5%</span></div>
+        <div style="flex:10;background:var(--c7)"><span>Equity (capital)</span><span>10%</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px">Notice the mismatch. Deposits (75%) can leave <b>today</b>. Loans (60%) come back over <b>years</b>. Equity is only about 10%, so a 10% loss on assets wipes out the owners. That single picture explains most bank failures.</p>
+
+  <h3>2.2 The five transformations</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Transformation</th><th>What goes in</th><th>What comes out</th><th>Value created</th><th>Risk created</th></tr>
+    <tr><td><b>Maturity</b></td><td>Short-term deposits</td><td>10–20 year home loans</td><td>Long projects get funded</td><td>Runs; interest-rate risk</td></tr>
+    <tr><td><b>Liquidity</b></td><td>Money withdrawable on demand</td><td>Loans that can't be sold quickly</td><td>Savers stay liquid while borrowers get patient money</td><td>Fire-sale losses in a panic</td></tr>
+    <tr><td><b>Credit</b></td><td>Safe, insured deposits</td><td>Loans that may default</td><td>Risk is spread out and screened by experts</td><td>Bad loans (NPAs) eat capital</td></tr>
+    <tr><td><b>Size</b></td><td>Millions of small deposits</td><td>A few large loans</td><td>Big projects become financeable</td><td>Concentration risk</td></tr>
+    <tr><td><b>Money creation</b></td><td>A creditworthy borrower</td><td>A brand-new deposit</td><td>Credit grows with the economy</td><td>Credit booms → bubbles</td></tr>
+  </table></div>
+
+  <h3>2.3 The truth about money creation (a common flaw in explanations)</h3>
+  <div class="warnbox"><b>Myth:</b> "Banks collect deposits and then lend them out," or "deposits × money multiplier = loans."<br><b>Reality:</b> when a bank approves a loan, it <b>types a new deposit</b> into the borrower's account. The loan creates the deposit. The Bank of England said this explicitly in 2014 (<i>Money creation in the modern economy</i>, Quarterly Bulletin Q1).</div>
+  <ol class="steps">
+    <li>Riya gets a ₹10 lakh loan. The bank records a <b>+₹10 lakh asset</b> (the loan) and a <b>+₹10 lakh liability</b> (Riya's deposit). New money now exists.</li>
+    <li>Riya pays a builder at another bank. Her deposit moves there, and her bank must send <b>central-bank reserves</b> to the builder's bank to settle.</li>
+    <li>So what actually limits a bank is not deposits. It is (a) <b>profitable, creditworthy borrowers</b>, (b) <b>capital</b> to absorb losses, (c) <b>liquidity/reserves</b> to settle outflows, and (d) the <b>central bank's interest rate</b>, which sets what money costs.</li>
+    <li>When Riya repays, the deposit and the loan both shrink, and the money is destroyed.</li>
+  </ol>
+
+  <h3>2.4 How the machine makes profit: a worked example</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Line</th><th>On ₹100 of assets</th><th>Meaning</th></tr>
+    <tr><td>Interest earned (loans at ~9%, securities at ~7%)</td><td>+ ₹7.5</td><td>Yield on assets</td></tr>
+    <tr><td>Interest paid (deposits ~4%, borrowings ~6%)</td><td>− ₹3.9</td><td>Cost of funds</td></tr>
+    <tr><td><b>Net interest income (NIM ≈ 3.6%)</b></td><td><b>₹3.6</b></td><td>The engine's main output</td></tr>
+    <tr><td>Fee income (cards, FX, processing, wealth)</td><td>+ ₹1.0</td><td>Second engine</td></tr>
+    <tr><td>Operating costs (staff, branches, tech)</td><td>− ₹2.2</td><td>Fuel burned</td></tr>
+    <tr><td>Credit losses / provisions</td><td>− ₹0.8</td><td>The price of the credit transformation</td></tr>
+    <tr><td>Tax (~25%)</td><td>− ₹0.4</td><td></td></tr>
+    <tr><td><b>Return on assets (ROA)</b></td><td><b>≈ ₹1.2 (1.2%)</b></td><td>A good bank earns about 1–1.5%</td></tr>
+    <tr><td><b>Return on equity</b> = ROA × leverage (100/10)</td><td><b>≈ 12%</b></td><td><b>Leverage</b> turns a thin margin into a decent return, and turns a small loss into a disaster</td></tr>
+  </table></div>
+  <div class="goldbox"><b>Machine law:</b> leverage is the gear ratio. At 10× leverage, a 1% asset return becomes a 10% equity return, and a 10% asset loss becomes a 100% equity loss. Every bank crisis is this gear ratio running in reverse.</div>
+
+  <h3>2.5 Why runs happen: try it yourself</h3>
+  <p>Diamond and Dybvig (1983, part of the 2022 Nobel prize) showed that a perfectly <i>healthy</i> bank can fail if enough depositors believe others will run. Move the sliders and watch an illiquidity problem turn into a solvency problem.</p>
+  <div class="card">
+    <div class="sim">
+      <div>
+        <label>Liquid assets (cash + HQLA) <span class="val" id="vL"></span></label>
+        <input type="range" id="sL" min="2" max="50" value="15" />
+        <label>Equity capital <span class="val" id="vE"></span></label>
+        <input type="range" id="sE" min="3" max="25" value="10" />
+        <label>Depositors who withdraw <span class="val" id="vW"></span></label>
+        <input type="range" id="sW" min="0" max="80" value="25" />
+        <label>Fire-sale haircut on illiquid assets <span class="val" id="vH"></span></label>
+        <input type="range" id="sH" min="0" max="60" value="25" />
+        <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="sCB" /> Central bank lends against collateral (5% haircut)</label>
+      </div>
+      <div class="sim-out" aria-live="polite">
+        <div class="status" id="simStatus"></div>
+        <div class="small">Cash demanded <b id="oOut"></b> · liquid cover <b id="oLiq"></b></div>
+        <div class="meter"><div id="mLiq"></div></div>
+        <div class="small">Equity left after fire-sale losses: <b id="oEq"></b></div>
+        <div class="meter"><div id="mEq"></div></div>
+        <p class="small" id="simExplain" style="margin:0"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STAGE 3 ===================== -->
+<section class="stage" id="s3">
+  <div class="stage-head"><span class="stage-num">STAGE 3</span><h2>Inside the machine: the parts and how each works</h2><span class="pct-badge" data-pct="2"></span></div>
+  <div class="grid g2">
+    <div class="card"><h4>⚙ Liability engine: deposits and funding</h4><p class="small">Gathers CASA (current + savings), which is cheap and sticky, plus term deposits and wholesale funds. A high CASA ratio means a low cost of funds and a higher NIM. Weak point: "hot money" and large uninsured deposits that leave in hours.</p></div>
+    <div class="card"><h4>⚙ Credit engine: underwriting and collections</h4><p class="small">The 5 Cs: Character, Capacity, Capital, Collateral, Conditions. Bureau scores (CIBIL, Experian), cash-flow analysis, sanction limits, covenants, monitoring and recovery. Weak points: optimistic valuations, sales pressure, evergreening.</p></div>
+    <div class="card"><h4>⚙ Treasury and ALM (asset-liability management)</h4><p class="small">Manages the gap between what comes in and what goes out over time, and interest-rate sensitivity. Holds the liquidity buffer and uses swaps and hedges. The ALCO committee meets regularly. Weak point: unhedged rate bets (SVB, 2023).</p></div>
+    <div class="card"><h4>⚙ Payments and operations</h4><p class="small">Clearing, settlement, cards, UPI, NEFT/RTGS, SWIFT, cash logistics and reconciliation. Weak points: unreconciled messages and systems that don't talk to each other (PNB, 2018).</p></div>
+    <div class="card"><h4>⚙ Risk management: the three lines of defence</h4><p class="small">1st line: the business owns its risk. 2nd line: independent risk and compliance functions set limits and monitor them. 3rd line: internal audit tests everything. Weak point: when the 1st line overrules the 2nd.</p></div>
+    <div class="card"><h4>⚙ Compliance, KYC and AML</h4><p class="small">Customer identification, transaction monitoring, suspicious transaction reports, sanctions screening. Weak points: correspondent and non-resident flows, mule accounts, rules-only alerts that drown teams in false positives.</p></div>
+    <div class="card"><h4>⚙ Core banking system (the IT spine)</h4><p class="small">The ledger of every account, running 24/7. Many big banks still run decades-old COBOL cores. Weak points: hard to change, outage-prone, cyber attack surface.</p></div>
+    <div class="card"><h4>⚙ Governance: board, capital and incentives</h4><p class="small">Sets risk appetite, approves capital plans and pay structures. Weak point: pay tied to short-term volume (Wells Fargo) rewards hidden risk.</p></div>
+  </div>
+
+  <h3>Flow 1: the life of a loan</h3>
+  <ol class="steps">
+    <li><b>Origination:</b> application, KYC, bureau pull, income and cash-flow verification.</li>
+    <li><b>Underwriting:</b> risk grade, price (base rate + credit spread + cost), collateral valuation, approval by the right authority.</li>
+    <li><b>Disbursement:</b> loan booked as an asset, deposit created or funds paid out, capital set aside by <b>risk weight</b>.</li>
+    <li><b>Monitoring:</b> EMIs tracked; early warning signals (late payments, cheque bounces, falling GST filings).</li>
+    <li><b>Stress:</b> overdue 30 days (SMA-1) → 60 (SMA-2) → <b>90+ days = NPA</b>, provisions rise.</li>
+    <li><b>Resolution:</b> restructure, recover (SARFAESI, IBC/insolvency), sell to an ARC, or write off.</li>
+  </ol>
+
+  <h3>Flow 2: the life of a payment</h3>
+  <ol class="steps">
+    <li>You tap "Pay ₹500" on UPI. Your bank checks the PIN, the balance and fraud rules.</li>
+    <li>NPCI's switch routes the request to the payee's bank, which credits the payee <b>in seconds</b>.</li>
+    <li>Banks owe each other net amounts. Those are settled in <b>central-bank money</b> on the RBI's books, in deferred cycles.</li>
+    <li>A cross-border payment instead travels as <b>SWIFT messages</b> through correspondent banks (nostro/vostro accounts). That makes it slower and costlier, and it is where many frauds and AML failures happen.</li>
+  </ol>
+  <div class="note"><b>Key insight:</b> a bank holds two kinds of money. <b>Commercial-bank money</b> (your deposit) is a promise from the bank. <b>Central-bank money</b> (reserves) is what banks use to pay each other. A bank run is customers trying to turn the first kind into the second, or into cash, all at once.</div>
+</section>
+
+<!-- ===================== STAGE 4 ===================== -->
+<section class="stage" id="s4">
+  <div class="stage-head"><span class="stage-num">STAGE 4</span><h2>The system that builds, licenses and backs banks</h2><span class="pct-badge" data-pct="3"></span></div>
+  <p>A bank can't exist by itself. Society builds an outer machine around it that grants permission to operate, sets the rules, insures it and rescues it. The building process looks like this:</p>
+
+  <h3>How a bank is created, step by step</h3>
+  <ol class="steps">
+    <li><b>Promoters apply for a licence</b> to the regulator: the RBI under the Banking Regulation Act, 1949; the OCC, FDIC or a state regulator in the US; the PRA/FCA in the UK; the ECB in the euro area.</li>
+    <li><b>Fit-and-proper test:</b> promoters' track record, sources of funds, ownership caps, governance plan.</li>
+    <li><b>Minimum capital:</b> for example, the RBI's 2016 on-tap licensing guidelines set ₹500 crore minimum paid-up capital for a universal bank. Small finance and payments banks have their own (lower) thresholds.</li>
+    <li><b>Business plan and systems review:</b> core banking, risk framework, KYC/AML, cyber security, outsourcing.</li>
+    <li><b>In-principle approval → final licence → join the plumbing:</b> a central-bank reserve account, payment systems (RTGS, NPCI, SWIFT), credit bureaus, deposit insurance (DICGC in India).</li>
+    <li><b>Ongoing life support:</b> supervision, returns and reports, inspections, capital and liquidity ratios, stress tests.</li>
+  </ol>
+
+  <h3>The outer machine: who does what</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Component</th><th>Role in the machine</th><th>Example</th><th>Born from</th></tr>
+    <tr><td><b>Central bank</b></td><td>Issues base money, sets the policy rate, holds reserves, lender of last resort</td><td>RBI (1935), Federal Reserve (1913), BoE (1694)</td><td>Panics and runs</td></tr>
+    <tr><td><b>Prudential regulator</b></td><td>Licences, capital and liquidity rules, supervision (CAMELS-style ratings), Prompt Corrective Action</td><td>RBI DoS, PRA, OCC, ECB-SSM (2014)</td><td>Bank failures</td></tr>
+    <tr><td><b>Deposit insurance</b></td><td>Guarantees small deposits so they don't run</td><td>FDIC (1933, now $250k), DICGC (₹5 lakh since 2020)</td><td>1930s bank runs</td></tr>
+    <tr><td><b>Resolution authority</b></td><td>Winds down failed banks without panic: bail-in, bridge banks</td><td>FDIC, SRB (EU), BoE</td><td>2008 "too big to fail"</td></tr>
+    <tr><td><b>Global standard setters</b></td><td>Common minimum rules</td><td>Basel Committee (1974), FSB (2009), FATF (1989)</td><td>Herstatt failure, 2008, money laundering</td></tr>
+    <tr><td><b>Payment infrastructure</b></td><td>Moves and settles money</td><td>RTGS, NPCI/UPI, SWIFT (1973), CLS (2002)</td><td>Settlement risk</td></tr>
+    <tr><td><b>Information layer</b></td><td>Credit history, ratings, audit</td><td>CIBIL, Moody's/S&amp;P, statutory auditors</td><td>Information asymmetry</td></tr>
+    <tr><td><b>Legal layer</b></td><td>Enforces collateral and insolvency</td><td>SARFAESI 2002, IBC 2016, US Bankruptcy Code</td><td>Slow recovery of bad loans</td></tr>
+  </table></div>
+
+  <h3>The Basel rulebook: the machine's safety code</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Version</th><th>Year</th><th>What it added</th><th>Flaw it fixed → flaw it left</th></tr>
+    <tr><td>Basel I</td><td class="yr">1988</td><td>Minimum capital of 8% of risk-weighted assets; simple risk buckets</td><td>Fixed: thin capital after the 1980s debt crisis → Left: crude weights, so banks gamed them</td></tr>
+    <tr><td>Basel II</td><td class="yr">2004</td><td>Three pillars: capital, supervisory review, market disclosure; banks' own risk models allowed</td><td>Fixed: crude buckets → Left: banks' models understated risk before 2008</td></tr>
+    <tr><td>Basel III</td><td class="yr">2010–17</td><td>CET1 ≥ 4.5% + 2.5% conservation buffer + countercyclical buffer; leverage ratio ≥ 3%; LCR and NSFR liquidity rules; extra buffers for systemic banks</td><td>Fixed: low-quality capital and no liquidity rule → Left: interest-rate risk in the banking book, speed of digital runs (2023)</td></tr>
+    <tr><td>Basel III "endgame"</td><td class="yr">2023→</td><td>Output floors (models can't cut capital below 72.5% of standard), revised market and operational risk</td><td>Ongoing; implementation differs and is still debated across countries</td></tr>
+  </table></div>
+</section>
+
+<!-- ===================== STAGE 5 ===================== -->
+<section class="stage" id="s5">
+  <div class="stage-head"><span class="stage-num">STAGE 5</span><h2>The problems banks face: every way the machine can break</h2><span class="pct-badge" data-pct="4"></span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Risk</th><th>What breaks</th><th>Real example</th><th>Control part</th></tr>
+    <tr><td><b>Credit risk</b></td><td>Borrowers don't repay</td><td>India's NPA crisis: gross NPAs of about 11% in 2018</td><td>Underwriting, provisioning, capital</td></tr>
+    <tr><td><b>Liquidity / run risk</b></td><td>Depositors leave faster than assets can be sold</td><td>Northern Rock 2007, SVB 2023</td><td>LCR, NSFR, deposit insurance, LOLR</td></tr>
+    <tr><td><b>Interest-rate risk</b></td><td>Rates rise, so fixed-rate assets lose value while deposit costs rise</td><td>US S&amp;L crisis 1980s, SVB 2023</td><td>ALM, hedging, IRRBB limits</td></tr>
+    <tr><td><b>Market risk</b></td><td>Trading positions lose value</td><td>JPMorgan "London Whale" 2012 (~$6.2bn)</td><td>VaR limits, stressed VaR, FRTB</td></tr>
+    <tr><td><b>Operational risk</b></td><td>People, process or system failures</td><td>Barings 1995, TSB IT migration 2018</td><td>Segregation of duties, reconciliation</td></tr>
+    <tr><td><b>Cyber risk</b></td><td>Hacks, ransomware, fraudulent messages</td><td>Bangladesh Bank 2016</td><td>SWIFT CSP, multi-factor controls, monitoring</td></tr>
+    <tr><td><b>Fraud (internal and external)</b></td><td>Insiders or outsiders steal</td><td>PNB 2018, PMC 2019</td><td>Maker-checker, data analytics, audit</td></tr>
+    <tr><td><b>Conduct risk</b></td><td>Mis-selling, abusing customers</td><td>Wells Fargo 2016, UK PPI (~£38bn in redress)</td><td>Incentive design, conduct rules</td></tr>
+    <tr><td><b>AML / sanctions</b></td><td>The bank is used to launder money</td><td>Danske Estonia (~€200bn of suspicious flows)</td><td>KYC, transaction monitoring</td></tr>
+    <tr><td><b>Concentration risk</b></td><td>Too much exposure to one borrower or sector</td><td>PMC to HDIL (~70%+ of loans)</td><td>Large-exposure limits</td></tr>
+    <tr><td><b>Model risk</b></td><td>Risk models are wrong</td><td>Pre-2008 mortgage default models</td><td>Model validation, output floors</td></tr>
+    <tr><td><b>Business-model risk</b></td><td>Fintechs, big tech and stablecoins take deposits and fees</td><td>Payments moving to UPI apps and wallets</td><td>Tech investment, partnerships</td></tr>
+    <tr><td><b>Climate and geopolitical risk</b></td><td>Stranded assets, sanctions, war shocks</td><td>Russian sanctions 2022</td><td>Climate stress tests, scenario analysis</td></tr>
+  </table></div>
+  <div class="note"><b>The deep structural problems</b>, which no rule fully fixes:
+    <ul>
+      <li><b>Moral hazard:</b> if the state will rescue big banks, they take more risk ("too big to fail").</li>
+      <li><b>Information asymmetry:</b> the bank knows more about its loan book than depositors or regulators do.</li>
+      <li><b>Procyclicality:</b> banks lend too much in booms and too little in busts, which makes the cycle worse.</li>
+      <li><b>Short-term incentives:</b> bonuses arrive now, losses arrive years later.</li>
+      <li><b>Legacy technology:</b> decades of patched systems make change slow and risky.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== STAGE 6 ===================== -->
+<section class="stage" id="s6">
+  <div class="stage-head"><span class="stage-num">STAGE 6</span><h2>Crises and the self-upgrade loop: how the machine finds its flaws</h2><span class="pct-badge" data-pct="5"></span></div>
+  <p>Banks don't upgrade evenly over time. They upgrade <b>after breaking</b>. The economist Edward Kane called this the <b>regulatory dialectic</b>: regulation → innovation to get around it → crisis → new regulation. Hyman Minsky added that <b>stability itself breeds instability</b>. Quiet years make lenders bolder, and they drift from hedge finance to speculative finance to "Ponzi" finance until the system breaks.</p>
+
+  <h3>The upgrade cycle</h3>
+  <div class="grid g3">
+    <div class="card"><span class="pill">1 · Build-up</span><p class="small">Good times, rising leverage, new products, loose standards, "this time is different."</p></div>
+    <div class="card"><span class="pill">2 · Trigger</span><p class="small">A shock: rate hike, fraud exposed, asset prices fall, a big name fails.</p></div>
+    <div class="card"><span class="pill">3 · Break</span><p class="small">Runs, fire sales, losses hitting capital, contagion through interconnections.</p></div>
+    <div class="card"><span class="pill">4 · Rescue</span><p class="small">Lender of last resort, guarantees, mergers, bail-outs or bail-ins.</p></div>
+    <div class="card"><span class="pill">5 · Post-mortem</span><p class="small">Inquiries, committees, court cases, academic studies find the root flaw.</p></div>
+    <div class="card"><span class="pill">6 · Patch</span><p class="small">New law, ratio, institution or technology is installed. Then the cycle restarts at a higher level.</p></div>
+  </div>
+
+  <h3>The flaw detectors (the machine's sensors)</h3>
+  <div class="grid g2">
+    <div class="card"><h4>Inside the bank</h4><ul class="small"><li>Daily risk reports, limit breaches, early warning systems</li><li>Internal audit and concurrent audit</li><li>Reconciliations that flag mismatches</li><li>Whistleblower channels</li><li>Model back-testing (predicted vs actual losses)</li></ul></div>
+    <div class="card"><h4>Outside the bank</h4><ul class="small"><li>Supervisory inspections and CAMELS-style ratings (Capital, Asset quality, Management, Earnings, Liquidity, Sensitivity)</li><li>Stress tests (US since 2009; EU/EBA; RBI's Financial Stability Report)</li><li>Market discipline: share price, bond spreads, short sellers</li><li>Statutory auditors, rating agencies, journalists</li><li>Asset quality reviews (RBI AQR 2015 exposed hidden NPAs)</li></ul></div>
+  </div>
+
+  <h3>The crisis → upgrade ledger</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Year</th><th>Crisis</th><th>Flaw exposed</th><th>Upgrade installed</th></tr>
+    <tr><td class="yr">1668</td><td>Stockholms Banco collapse</td><td>Unlimited note issue</td><td>State bank (Riksbank) and controlled issue</td></tr>
+    <tr><td class="yr">1866</td><td>Overend Gurney (London)</td><td>No clear panic playbook</td><td>Bagehot's lender-of-last-resort doctrine (1873)</td></tr>
+    <tr><td class="yr">1907</td><td>US Panic of 1907</td><td>No central bank; J.P. Morgan personally organised the rescue</td><td>Federal Reserve Act 1913</td></tr>
+    <tr><td class="yr">1930–33</td><td>Great Depression: about 9,000 US banks fail</td><td>Contagious runs; banks speculating with deposits</td><td>FDIC deposit insurance; Glass-Steagall split commercial and investment banking (1933)</td></tr>
+    <tr><td class="yr">1974</td><td>Herstatt Bank (Germany)</td><td>Cross-border settlement risk: one side paid, the other didn't</td><td>Basel Committee formed; later RTGS and CLS Bank (2002) payment-vs-payment</td></tr>
+    <tr><td class="yr">1982</td><td>Latin American debt crisis</td><td>Banks too thinly capitalised for sovereign losses</td><td>Basel I (1988)</td></tr>
+    <tr><td class="yr">1986–95</td><td>US Savings &amp; Loan crisis: about 1,000 thrifts fail, ~$124bn taxpayer cost</td><td>Rate mismatch, deregulation, forbearance</td><td>FIRREA 1989; FDICIA 1991 Prompt Corrective Action</td></tr>
+    <tr><td class="yr">1991</td><td>BCCI collapse</td><td>Global bank with no single home supervisor</td><td>Basel minimum standards on consolidated supervision (1992)</td></tr>
+    <tr><td class="yr">1992</td><td>India: Harshad Mehta securities scam</td><td>Fake bank receipts, manual settlement</td><td>SEBI statutory powers, NSE (1994), dematerialisation (NSDL 1996), DvP settlement</td></tr>
+    <tr><td class="yr">1995</td><td>Barings Bank</td><td>One trader ran front and back office</td><td>Segregation of duties became a universal rule</td></tr>
+    <tr><td class="yr">1997–98</td><td>Asian financial crisis; LTCM</td><td>Short-term foreign-currency borrowing; hidden leverage</td><td>Reserve buffers, FX mismatch rules, counterparty risk management</td></tr>
+    <tr><td class="yr">2007–09</td><td>Global Financial Crisis: Northern Rock, Bear Stearns, Lehman ($639bn, the largest US bankruptcy)</td><td>Thin capital, no liquidity rules, shadow banking, toxic securitisation, too-big-to-fail</td><td>Basel III, Dodd-Frank (2010), Volcker rule, stress tests, living wills, TLAC, FSB, central clearing of derivatives</td></tr>
+    <tr><td class="yr">2010–13</td><td>Eurozone crisis; Cyprus</td><td>Bank–sovereign "doom loop"</td><td>EU Banking Union: SSM (2014), BRRD bail-in rules, SRB</td></tr>
+    <tr><td class="yr">2012</td><td>LIBOR rigging</td><td>A benchmark built on banks' own unverified estimates</td><td>Move to transaction-based rates (SOFR, SONIA). USD LIBOR panel ended June 2023</td></tr>
+    <tr><td class="yr">2015–18</td><td>India's twin-balance-sheet / NPA crisis; IL&amp;FS (2018)</td><td>Evergreening, hidden stressed loans, slow recovery</td><td>AQR 2015, IBC 2016, PCA framework tightened, NBFC oversight</td></tr>
+    <tr><td class="yr">2016</td><td>Bangladesh Bank SWIFT heist</td><td>Weak endpoint security on payment terminals</td><td>SWIFT Customer Security Programme (mandatory controls)</td></tr>
+    <tr><td class="yr">2018–20</td><td>PNB fraud, PMC Bank, Yes Bank</td><td>SWIFT not linked to core banking; co-op bank dual control; governance</td><td>Mandatory SWIFT–CBS integration; Banking Regulation (Amendment) Act 2020 brought co-op banks under RBI; DICGC raised to ₹5 lakh</td></tr>
+    <tr><td class="yr">2023</td><td>SVB, Signature, First Republic; Credit Suisse</td><td>Unrealised bond losses, concentrated uninsured deposits, social-media-speed runs ($42bn left SVB in one day); AT1 hierarchy shock</td><td>Fed BTFP facility, push on IRRBB and uninsured-deposit liquidity rules, debate on faster discount-window access</td></tr>
+  </table></div>
+  <div class="goldbox"><b>Pattern to remember:</b> almost every rule you see today, from deposit insurance and capital ratios to KYC and maker-checker, is a <b>scar from a specific wound</b>. To predict the next crisis, look for the risk that is growing fastest while getting the least attention. Today that means private credit, stablecoins, cyber threats and AI-driven fraud.</div>
+</section>
+
+<!-- ===================== STAGE 7 ===================== -->
+<section class="stage" id="s7">
+  <div class="stage-head"><span class="stage-num">STAGE 7</span><h2>Scams, frauds and loopholes, case by case</h2><span class="pct-badge" data-pct="6"></span></div>
+  <p>Each case is broken down the same way: <b>the loophole → how it was exploited → why controls missed it → the fix</b>. The goal is to understand the machine's weak joints well enough to defend them.</p>
+
+  <details class="scam" open>
+    <summary><b>Harshad Mehta securities scam</b> <span class="tag">India · 1992</span> <span class="tag r">~₹4,000–5,000 cr</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>Banks traded government securities through "ready-forward" deals settled with <b>bank receipts (BRs)</b>, paper promises that the securities existed. Settlement was manual and BRs weren't backed one-for-one.</dd>
+      <dt>Exploit</dt><dd>A broker got small banks to issue BRs with no securities behind them. Bigger banks paid him against those BRs, believing they were buying securities. He used the money to drive up stock prices (the "Big Bull" rally).</dd>
+      <dt>Why missed</dt><dd>No central depository, so no way to verify ownership. Banks relied on brokers. Weak reconciliation of SGL accounts.</dd>
+      <dt>Fix</dt><dd>Janakiraman Committee; SEBI got statutory powers; NSE screen trading; dematerialised securities; delivery-versus-payment settlement.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Barings Bank: the rogue trader</b> <span class="tag">UK / Singapore · 1995</span> <span class="tag r">£827m, bank sold for £1</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>Nick Leeson ran both <b>trading (front office)</b> and <b>settlement (back office)</b> in Singapore. Nobody independent checked his books.</dd>
+      <dt>Exploit</dt><dd>He hid losses in error account <code>88888</code> and doubled his Nikkei futures bets. The Kobe earthquake (Jan 1995) crashed the market and the hidden losses exploded.</dd>
+      <dt>Why missed</dt><dd>Head office saw "profits" and kept sending cash margin without asking where it went. An internal audit had flagged the conflict, but it wasn't acted on.</dd>
+      <dt>Fix</dt><dd>Strict segregation of duties, independent reconciliations, margin-funding checks. These are now universal.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>PNB–Nirav Modi Letters of Undertaking fraud</b> <span class="tag">India · 2011–2018</span> <span class="tag r">~₹13,000+ cr</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>PNB's <b>SWIFT system was not integrated with its core banking system</b>. LoUs (guarantees to overseas banks) sent over SWIFT never showed up in the bank's own books.</dd>
+      <dt>Exploit</dt><dd>Branch insiders, using shared or misused SWIFT credentials, issued LoUs without sanctioned limits or cash margin. Overseas branches of other Indian banks lent against them. New LoUs repaid old ones in a rolling loop that went on for years.</dd>
+      <dt>Why missed</dt><dd>No automatic reconciliation of SWIFT messages against CBS. The same staff stayed in sensitive posts for years. Maker-checker controls were bypassed.</dd>
+      <dt>Fix</dt><dd>RBI mandated SWIFT–CBS integration, staff rotation, and an end to LoUs/LoCs for trade credit (March 2018).</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>PMC Bank: 21,000+ dummy accounts</b> <span class="tag">India · 2019</span> <span class="tag r">~₹6,500 cr hidden exposure</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>Urban co-operative banks were under <b>dual control</b> (RBI plus state registrar), with weak governance and board members tied to borrowers.</dd>
+      <dt>Exploit</dt><dd>About 70%+ of loans went to one group (HDIL). Management hid the exposure by spreading it across about 21,049 fictitious small accounts, so it never looked like a concentration breach.</dd>
+      <dt>Why missed</dt><dd>Records were manipulated in the core system, and auditors and inspectors relied on management-supplied data.</dd>
+      <dt>Fix</dt><dd>Banking Regulation (Amendment) Act 2020 put co-op banks under direct RBI supervision; tighter large-exposure rules; deposit insurance raised to ₹5 lakh.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Bangladesh Bank cyber heist</b> <span class="tag">Global · 2016</span> <span class="tag r">$81m lost of $951m attempted</span> <span class="tag b">Cyber</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>The central bank's SWIFT terminal was poorly protected (reportedly cheap switches, no firewall), and its printouts could be tampered with.</dd>
+      <dt>Exploit</dt><dd>Malware sent 35 payment orders to the NY Fed on a Bangladeshi weekend just before a Philippine holiday. Most were blocked, but $81m reached RCBC accounts in Manila and was laundered through casinos. A $20m transfer to Sri Lanka was stopped because of a spelling error ("fandation").</dd>
+      <dt>Why missed</dt><dd>Attackers deleted confirmations and blocked the printer. The timing across time zones and holidays slowed the response.</dd>
+      <dt>Fix</dt><dd>SWIFT Customer Security Programme with mandatory endpoint controls; anomaly detection on payment patterns.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Wells Fargo fake accounts</b> <span class="tag">USA · 2002–2016</span> <span class="tag r">up to ~3.5m accounts</span> <span class="tag g">Incentives</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>Sales targets ("eight is great": eight products per customer) and pay tied to product counts.</dd>
+      <dt>Exploit</dt><dd>Employees opened deposit and card accounts without customer consent to hit targets.</dd>
+      <dt>Why missed</dt><dd>Leaders read the numbers as success; complaints were treated as individual misconduct, not a system design fault.</dd>
+      <dt>Fix</dt><dd>Fines and a Federal Reserve asset cap (2018, lifted in 2025); industry-wide scrutiny of sales incentives and conduct risk.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>LIBOR rigging</b> <span class="tag">Global · c. 2005–2010</span> <span class="tag r">Billions in fines</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>LIBOR, the benchmark for an estimated $300+ trillion of contracts, was based on banks' <b>own estimates</b> of their borrowing cost, not real trades.</dd>
+      <dt>Exploit</dt><dd>Traders asked submitters to nudge rates to help their positions. During the 2008 crisis, banks lowballed submissions to look healthier.</dd>
+      <dt>Why missed</dt><dd>Self-reported data with no verification. Conflicts of interest inside the same bank.</dd>
+      <dt>Fix</dt><dd>Benchmarks based on real transactions (SOFR, SONIA, €STR). LIBOR effectively ended in 2023.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Danske Bank Estonia money laundering</b> <span class="tag">Europe · 2007–2015</span> <span class="tag r">~€200bn suspicious flows</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>A small branch with a non-resident portfolio ran on a separate IT system, so head-office AML monitoring didn't cover it.</dd>
+      <dt>Exploit</dt><dd>Shell companies, mostly from Russia and other former Soviet states, pushed huge flows through the branch into the Western financial system.</dd>
+      <dt>Why missed</dt><dd>The business was very profitable. Whistleblower warnings (2013) were under-escalated. Correspondent banks relied on Danske's name.</dd>
+      <dt>Fix</dt><dd>Group-wide AML systems, stronger correspondent-banking due diligence, EU push for a central AML authority (AMLA, 2024).</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Lehman's "Repo 105"</b> <span class="tag">USA · 2007–2008</span> <span class="tag r">~$50bn moved off books</span> <span class="tag g">Accounting loophole</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>An accounting rule let certain short-term repos (with 105% collateral) be booked as <b>sales</b> rather than loans.</dd>
+      <dt>Exploit</dt><dd>Just before each quarter-end, Lehman "sold" assets and bought them back days later, making leverage look lower in published reports.</dd>
+      <dt>Why missed</dt><dd>It was technically allowed. Auditors signed off and disclosure was minimal.</dd>
+      <dt>Fix</dt><dd>Tighter repo accounting and disclosure; regulators now watch <b>average</b> balances, not just quarter-end snapshots ("window dressing").</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>SVB: the legal loophole that sank a bank</b> <span class="tag">USA · 2023</span> <span class="tag r">$209bn bank fails in ~48 hours</span> <span class="tag g">Regulatory loophole</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>(1) <b>Held-to-maturity accounting</b> let unrealised bond losses (~$15bn) stay off regulatory capital. (2) The 2018 law (EGRRCPA) raised the threshold for the toughest rules from $50bn to $250bn, so SVB faced lighter stress tests and liquidity rules.</dd>
+      <dt>Exploit</dt><dd>Not a fraud. Management made a large unhedged bet on long-dated bonds. When rates rose, the losses were real but invisible on paper.</dd>
+      <dt>Why missed</dt><dd>About 90% of deposits were uninsured and concentrated among connected startups. Supervisors flagged problems but enforcement was slow. A run started on social media: $42bn left in one day.</dd>
+      <dt>Fix</dt><dd>Emergency guarantee of all deposits; Bank Term Funding Program; proposals to include unrealised losses in capital for more banks and to plan for faster runs.</dd>
+    </dl></div>
+  </details>
+
+  <details class="scam">
+    <summary><b>Wirecard: €1.9bn that never existed</b> <span class="tag">Germany · 2020</span> <span class="tag g">Audit failure</span></summary>
+    <div class="body"><dl class="anatomy">
+      <dt>Loophole</dt><dd>A payments company (with its own banking licence) reported cash held in trustee accounts in Asia that auditors confirmed using documents, not bank-sourced verification.</dd>
+      <dt>Exploit</dt><dd>Fake third-party acquiring revenue and fictitious escrow balances inflated the business for years.</dd>
+      <dt>Why missed</dt><dd>Fragmented oversight: the bank subsidiary was supervised but the parent group was not. The German regulator investigated the short sellers and journalists (FT) instead of the company.</dd>
+      <dt>Fix</dt><dd>German regulator (BaFin) overhaul, auditor rotation and liability reforms, direct bank confirmations of cash balances.</dd>
+    </dl></div>
+  </details>
+
+  <h3>Everyday loopholes that hit customers and banks today</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>Scheme</th><th>Weak joint exploited</th><th>Defence</th></tr>
+    <tr><td><b>Evergreening</b></td><td>Giving a fresh loan to repay an old one, so the NPA never shows</td><td>Look-through rules, AQRs, related-party checks</td></tr>
+    <tr><td><b>Cheque kiting / float abuse</b></td><td>Time gap between crediting and clearing</td><td>Holds on uncleared funds, faster clearing (CTS)</td></tr>
+    <tr><td><b>Mule accounts</b></td><td>Easy account opening; people renting their accounts</td><td>Behaviour analytics, cross-bank mule registries</td></tr>
+    <tr><td><b>Synthetic identity fraud</b></td><td>Fake identities stitched from real and fake data</td><td>Document and biometric checks, bureau consortium data</td></tr>
+    <tr><td><b>Authorised push payment (APP) scams</b>, including "digital arrest"</td><td>Customers tricked into sending money themselves, so it looks legitimate</td><td>Confirmation of payee, cooling-off periods, reimbursement rules (UK 2024)</td></tr>
+    <tr><td><b>SIM swap and OTP theft</b></td><td>SMS used as the main authentication factor</td><td>App-bound device binding, passkeys, telco checks</td></tr>
+    <tr><td><b>Business email compromise</b></td><td>Fake invoices or changed bank details</td><td>Call-back verification, payee-name matching</td></tr>
+    <tr><td><b>Trade-based laundering</b></td><td>Over- or under-invoicing goods</td><td>Price benchmarking, trade-data sharing</td></tr>
+    <tr><td><b>Regulatory arbitrage / shadow banking</b></td><td>Moving risk to entities outside bank rules (SIVs pre-2008, some NBFCs, private credit)</td><td>Consolidation rules, activity-based regulation</td></tr>
+    <tr><td><b>Window dressing</b></td><td>Cleaning up the balance sheet only on reporting dates</td><td>Daily or average-balance reporting</td></tr>
+  </table></div>
+  <div class="warnbox"><b>The common pattern across all scams:</b> (1) a gap between two systems or two people that nobody reconciles, (2) trust in a document instead of the underlying asset, (3) incentives that reward volume over quality, and (4) red flags that were raised but never escalated. Fix those four joints and most frauds lose their oxygen.</div>
+</section>
+
+<!-- ===================== STAGE 8 ===================== -->
+<section class="stage" id="s8">
+  <div class="stage-head"><span class="stage-num">STAGE 8</span><h2>Banks now: from the first machine to today's</h2><span class="pct-badge" data-pct="7"></span></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>Part</th><th>Then (first banks)</th><th>Middle (1950–2000)</th><th>Now (2026)</th></tr>
+    <tr><td>Ledger</td><td>Clay tablets, handwritten books</td><td>Mainframes, batch processing overnight</td><td>Real-time core banking, cloud, APIs</td></tr>
+    <tr><td>Trust anchor</td><td>Reputation of the temple or family</td><td>Central bank + deposit insurance</td><td>Same, plus capital and liquidity rules, resolution plans</td></tr>
+    <tr><td>Payments</td><td>Coins, bills of exchange, hundi</td><td>Cheques, cards, RTGS</td><td>Instant: UPI (2016), Pix (2020), FedNow (2023); CBDC pilots (e-rupee since 2022)</td></tr>
+    <tr><td>Credit decisions</td><td>Personal knowledge of the borrower</td><td>Credit officers, bureau scores</td><td>Data and ML models, account aggregators, cash-flow underwriting</td></tr>
+    <tr><td>Fraud control</td><td>Seals and witnesses</td><td>Signatures, manual checks</td><td>Real-time AI fraud scoring, device fingerprinting, biometrics</td></tr>
+    <tr><td>Distribution</td><td>The bench (banco)</td><td>Branches and ATMs</td><td>Mobile apps, neobanks, embedded finance, banking-as-a-service</td></tr>
+    <tr><td>Competition</td><td>Other money changers</td><td>Other banks</td><td>Fintechs, big tech wallets, stablecoins (US GENIUS Act 2025), private credit funds</td></tr>
+  </table></div>
+  <div class="note"><b>Where the machine is heading:</b> open banking and India's Account Aggregator framework (customers control their own data), tokenised deposits and programmable money, AI-assisted risk and compliance, and a live debate about whether stablecoins and CBDCs will pull deposits out of banks and weaken the money-creation engine.</div>
+</section>
+
+<!-- ===================== STAGE 9 ===================== -->
+<section class="stage" id="s9">
+  <div class="stage-head"><span class="stage-num">STAGE 9</span><h2>Suggestions: how to make the machine better</h2><span class="pct-badge" data-pct="8"></span></div>
+  <p>Below is a suggested <b>allocation of reform effort and investment</b> across seven areas, weighted by how often each area has caused damage in the history above and how fast the threat is growing. It is a reasoned priority split, not an official figure.</p>
+  <div id="sugBars"></div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h4>1 · Run-proofing and liquidity (20%)</h4><ul class="small"><li>Plan for "digital-speed" runs: deposits can now leave in hours, not weeks</li><li>Pre-position collateral at the central bank so emergency lending is instant</li><li>Watch uninsured and concentrated deposits as their own risk category</li><li>Real-time liquidity dashboards that supervisors can see too</li></ul></div>
+    <div class="card"><h4>2 · Fraud, cyber and AML (20%)</h4><ul class="small"><li>Auto-reconcile every external message (SWIFT, UPI, cards) against the ledger</li><li>Shared mule-account and fraud intelligence across banks and telcos</li><li>Replace SMS OTP with device-bound keys and passkeys</li><li>Confirmation-of-payee plus friction for first-time, high-value transfers</li></ul></div>
+    <div class="card"><h4>3 · Capital and interest-rate risk (15%)</h4><ul class="small"><li>Show unrealised losses on all bond portfolios in capital, for all sizes of bank</li><li>Stress tests with sharp rate rises, not just recessions</li><li>Simpler, harder-to-game capital rules (leverage ratio as a backstop)</li></ul></div>
+    <div class="card"><h4>4 · Governance and incentives (15%)</h4><ul class="small"><li>Defer and claw back bonuses over 3–7 years so risk-takers carry the losses</li><li>Independent risk officers with real power to veto</li><li>Rotate staff in sensitive posts; enforce mandatory leave</li><li>Whistleblower protection with a fast route to the board</li></ul></div>
+    <div class="card"><h4>5 · Technology modernisation (10%)</h4><ul class="small"><li>Migrate legacy cores in stages with parallel runs</li><li>Real-time data for regulators instead of quarterly forms</li><li>AI for monitoring, with human review and explainability</li></ul></div>
+    <div class="card"><h4>6 · Resolution and too-big-to-fail (10%)</h4><ul class="small"><li>Credible bail-in plans tested in drills</li><li>Quicker, rule-based intervention (PCA) before capital hits zero</li><li>Cover shadow banks and private credit within systemic oversight</li></ul></div>
+    <div class="card"><h4>7 · Customer protection and literacy (10%)</h4><ul class="small"><li>Clear disclosure of risk and fees; ban target-driven mis-selling</li><li>Fast refunds for proven fraud; shared liability rules</li><li>Financial literacy on scams, deposit insurance limits and credit</li></ul></div>
+  </div>
+</section>
+
+<!-- ===================== AUDIT ===================== -->
+<section class="stage" id="audit">
+  <div class="stage-head"><h2>Gap audit: what weak bank explainers miss</h2></div>
+  <div class="warnbox"><b>Status of the original chat audit:</b> the shared conversation link only loads in a logged-in browser, so its text couldn't be read. Paste the text and it can be checked point by point. In the meantime, these are the gaps that show up most often in bank explanations, and the section of this page that covers each one.</div>
+  <div class="tbl-wrap"><table>
+    <tr><th>#</th><th>Common flaw</th><th>Why it matters</th><th>Covered in</th></tr>
+    <tr><td>1</td><td>"Banks lend out depositors' money" / money multiplier</td><td>Misses how money is actually created and what really limits lending</td><td>Stage 2.3</td></tr>
+    <tr><td>2</td><td>History told as dates with no cause and effect</td><td>You don't see why each part exists</td><td>Stage 1 (pain → part → lesson)</td></tr>
+    <tr><td>3</td><td>No balance-sheet view</td><td>Without assets, liabilities and equity, leverage and failure make no sense</td><td>Stage 2.1, 2.4</td></tr>
+    <tr><td>4</td><td>Liquidity and solvency mixed up</td><td>Runs can kill solvent banks; that's why lender-of-last-resort exists</td><td>Stage 2.5 simulator</td></tr>
+    <tr><td>5</td><td>Interest-rate risk ignored</td><td>Caused both the S&amp;L crisis and SVB</td><td>Stage 5, Stage 7 (SVB)</td></tr>
+    <tr><td>6</td><td>Regulators treated as static</td><td>Rules evolve through crises; that loop is the machine's learning system</td><td>Stage 6</td></tr>
+    <tr><td>7</td><td>Scams listed without mechanism</td><td>You can't defend a joint you don't understand</td><td>Stage 7 (loophole → exploit → miss → fix)</td></tr>
+    <tr><td>8</td><td>Ignores how banks are licensed and the outer system</td><td>A bank is only half the machine</td><td>Stage 4</td></tr>
+    <tr><td>9</td><td>No India context, or India only</td><td>Indian and global failures teach the same lessons</td><td>Stages 1, 6, 7</td></tr>
+    <tr><td>10</td><td>Suggestions without priority</td><td>Nobody can act on an unranked wish-list</td><td>Stage 9 (% allocation)</td></tr>
+  </table></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Sources to go deeper: Bank of England, "Money creation in the modern economy" (2014) · Walter Bagehot, <i>Lombard Street</i> (1873) · Basel Committee publications (bis.org) · RBI Financial Stability Reports and Report on Trend &amp; Progress of Banking · FDIC, <i>History of the Eighties</i> · Janakiraman Committee report (1992) · US Fed review of SVB supervision (April 2023) · Diamond &amp; Dybvig (1983) · Hyman Minsky, <i>Stabilizing an Unstable Economy</i> (1986).
+  </div>
+</footer>
+
+<button class="themebtn" id="themeBtn" type="button">Theme</button>
+
+<script>
+(function () {
+  // ---------- content allocation ----------
+  var stages = [
+    { id: "s1", name: "Origins & history", pct: 12, c: "--c1" },
+    { id: "s2", name: "Core mechanism", pct: 15, c: "--c2" },
+    { id: "s3", name: "Inside the machine", pct: 10, c: "--c3" },
+    { id: "s4", name: "System that builds banks", pct: 10, c: "--c4" },
+    { id: "s5", name: "Problems banks face", pct: 8, c: "--c5" },
+    { id: "s6", name: "Crises & self-upgrade loop", pct: 15, c: "--c6" },
+    { id: "s7", name: "Scams & loopholes", pct: 15, c: "--c7" },
+    { id: "s8", name: "Banks now", pct: 7, c: "--c8" },
+    { id: "s9", name: "Suggestions", pct: 8, c: "--c9" }
+  ];
+  var bar = document.getElementById("allocBar"), leg = document.getElementById("allocLegend");
+  stages.forEach(function (s, i) {
+    var d = document.createElement("div");
+    d.style.flex = s.pct; d.style.background = "var(" + s.c + ")";
+    d.title = s.name + " " + s.pct + "%"; d.textContent = s.pct + "%";
+    bar.appendChild(d);
+    var l = document.createElement("div");
+    l.innerHTML = '<span class="sw" style="background:var(' + s.c + ')"></span>' + (i + 1) + ". " + s.name + " · <b>" + s.pct + "%</b>";
+    leg.appendChild(l);
+  });
+  document.querySelectorAll(".pct-badge").forEach(function (b) {
+    var s = stages[+b.getAttribute("data-pct")];
+    b.textContent = s.pct + "% of the content";
+  });
+
+  // ---------- suggestion allocation ----------
+  var sug = [
+    ["Run-proofing & liquidity", 20, "--c2"], ["Fraud, cyber & AML", 20, "--c6"],
+    ["Capital & interest-rate risk", 15, "--c1"], ["Governance & incentives", 15, "--c3"],
+    ["Technology modernisation", 10, "--c4"], ["Resolution & too-big-to-fail", 10, "--c5"],
+    ["Customer protection & literacy", 10, "--c7"]
+  ];
+  var sb = document.getElementById("sugBars");
+  sug.forEach(function (s) {
+    var row = document.createElement("div"); row.className = "sug-bar";
+    row.innerHTML = "<span>" + s[0] + '</span><div class="track"><div class="fill" style="width:' + (s[1] * 4) + '%;background:var(' + s[2] + ')"></div></div><b>' + s[1] + "%</b>";
+    sb.appendChild(row);
+  });
+
+  // ---------- run simulator ----------
+  function $(id) { return document.getElementById(id); }
+  function fmt(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+  function sim() {
+    var L = +$("sL").value, E = +$("sE").value, W = +$("sW").value, H = +$("sH").value, cb = $("sCB").checked;
+    $("vL").textContent = L + "% of assets"; $("vE").textContent = E + "% of assets";
+    $("vW").textContent = W + "% of deposits"; $("vH").textContent = H + "%";
+    var deposits = 100 - E, illiquid = 100 - L;
+    var outflow = deposits * W / 100;
+    var haircut = cb ? 5 : H;
+    var loss = 0, status, cls, explain, failedLiq = false;
+    if (outflow <= L) {
+      status = "Survives: liquid buffer covers the run"; cls = "ok";
+      explain = "The bank paid everyone from cash and liquid securities. No asset sales, no losses. This is why liquidity rules (LCR) exist.";
+    } else {
+      var shortfall = outflow - L;
+      var bookSold = haircut >= 100 ? Infinity : shortfall / (1 - haircut / 100);
+      if (bookSold > illiquid) { failedLiq = true; bookSold = illiquid; }
+      loss = bookSold * haircut / 100;
+      var eqLeft = E - loss;
+      if (failedLiq || eqLeft <= 0) {
+        status = "Fails: illiquidity turned into insolvency"; cls = "bad";
+        explain = cb ? "Even with central-bank lending, the run was bigger than all collateral or the losses exceeded capital."
+                     : "To pay depositors it had to dump loans at a " + H + "% discount. The fire-sale loss (" + fmt(loss) + ") wiped out equity. Tick the central-bank box to see the lender-of-last-resort effect.";
+      } else {
+        status = cb ? "Survives: central bank bridged the gap" : "Survives, but wounded"; cls = cb ? "ok" : "mid";
+        explain = cb ? "The central bank lent against loans at a small haircut, so no fire sale was needed. This is Bagehot's rule in action."
+                     : "Fire sales cost " + fmt(loss) + " of capital. Another wave of withdrawals, or news of the loss, could finish it off.";
+      }
+    }
+    var eqAfter = Math.max(0, E - loss);
+    $("simStatus").textContent = status; $("simStatus").className = "status " + cls;
+    $("oOut").textContent = fmt(outflow); $("oLiq").textContent = fmt(L);
+    $("mLiq").style.width = Math.min(100, outflow === 0 ? 100 : L / outflow * 100) + "%";
+    $("oEq").textContent = fmt(eqAfter) + " of " + E + (failedLiq ? " (ran out of assets to sell)" : "");
+    $("mEq").style.width = (eqAfter / E * 100) + "%";
+    $("mEq").style.background = cls === "bad" ? "var(--bad)" : cls === "mid" ? "var(--gold)" : "var(--accent)";
+    $("simExplain").textContent = explain;
+  }
+  ["sL", "sE", "sW", "sH", "sCB"].forEach(function (id) { $(id).addEventListener("input", sim); });
+  sim();
+
+  // ---------- active TOC ----------
+  var links = Array.prototype.slice.call(document.querySelectorAll("#tocLinks a"));
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+        }
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    document.querySelectorAll("section.stage").forEach(function (s) { io.observe(s); });
+  }
+
+  // ---------- theme toggle ----------
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("bankTheme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  $("themeBtn").addEventListener("click", function () {
+    var cur = root.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("bankTheme", next); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
